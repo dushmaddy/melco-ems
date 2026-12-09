@@ -1,0 +1,15 @@
+# Binary PLC project files: never diff or merge
+*.ACD     binary
+*.ccwarc  binary
+*.ccwsln  binary
+*.7z      binary
+*.zip     binary
+
+# Text exports: normalise line endings
+*.L5X     text eol=crlf
+*.L5K     text eol=crlf
+*.st      text
+*.xml     text
+*.py      text eol=lf
+*.ps1     text eol=crlf
+*.md      text

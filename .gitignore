@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+*.spec.bak
+
+# Logs and runtime data
+*.log
+logs/
+*.sqlite
+*.db
+
+# Secrets / local config
+.env
+*.secret
+config.local.*
+credentials*
+
+# Studio 5000 temporary / backup files
+*.Sem
+*.Wrk
+*.BAK*.ACD
+*.ACD_*
+
+# CCW / Visual Studio temporary files
+.vs/
+*.suo
+*.user
+*.cache
+
+# OS
+.DS_Store
+Thumbs.db

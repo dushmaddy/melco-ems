@@ -4,7 +4,8 @@
 |---|---|---|
 | `bridge.py`, `config.yaml` | `EssBridge` (NSSM, `C:\ESSBridge`) | ESS bridge v2.5: PCS, IFE breaker and energy meters (Modbus TCP) <-> ControlLogix (EtherNet/IP). Start/stop/fault-clear sequencer, setpoint transmission, 400 V bus power gate. |
 | `agc_reader/` | `EssAgcReader` | Reads DG2 power from the AGC-4 (input register 520, FC4) every 0.5 s and writes `ALT_DG2_Power` / `ALT_DG2_Counter` for `EMS_Input_Backup`. v2 adds a D-70 probe that logs only. |
-| `keepalive/` | — | `data_keepalive.ps1`: watches CBB meter data through the cluster 2 D-70 and has the switch ping it when the data freezes. |
+| `keepalive/switch_keepalive.ps1` | `EssKeepalive` (NSSM, `C:\ESSBridge\keepalive`) | v2: pings the D-70/AGC gateways every 5 s; on failure logs in to the L3 switch and has it ping them. Also pings both Micro820s from the switch every 30 s. |
+| `keepalive/data_keepalive.ps1` | (draft) | Watches CBB meter data through the cluster 2 D-70 and triggers the switch ping when the data freezes. Unit ID and register addresses not filled in yet. |
 
 ## Build
 

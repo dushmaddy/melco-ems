@@ -7,6 +7,7 @@ Controls, comms and monitoring code for the MELCO EMS site: battery energy stora
 | Layer | What it does | Folder |
 |---|---|---|
 | **Micro820 PLCs (CCW)** | One per LVMGC cluster. User-defined function blocks poll field devices over Modbus TCP/RTU (DIRIS D-70 meters, REF615 relays, AGC-4 generator controllers, REA200N, SUN2000 inverters, load banks) and write the data to ControlLogix tags over EtherNet/IP. | `plc/micro820-ccw/` |
+| **cRIO (LabVIEW)** | NI CompactRIO. Handled PCS control until it moved to the bridge; still runs the remaining functions. | `plc/crio/` |
 | **ControlLogix (Studio 5000)** | Site PLC. Collects cluster data, hosts routines such as `EMS_Input_Backup` and `ALT_Alarm`, and serves EMS input registers. | `plc/controllogix/` |
 | **Bridge PC services (Python / PowerShell)** | `EssBridge` (PCS control and polling), `EssAgcReader` (`agc_reader`, direct AGC DG2 power read), `EssKeepalive` (D-70 gateway keep-alive via the Korenix switch). Run as NSSM services. | `bridge/` |
 | **Live dashboard / plotter** | `PLCLivePlotter`: live trends, logging, load-bank auto-restore and the day/night load schedule. Planned to become a generic, configurable template for future sites. | `dashboard/` |

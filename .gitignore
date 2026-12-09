@@ -37,3 +37,9 @@ Thumbs.db
 
 # Switch login for the keep-alive scripts
 keepalive.local.ps1
+
+# LabVIEW per-user and build files
+*.aliases
+*.lvlps
+builds/
+*.rtexe

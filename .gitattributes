@@ -13,3 +13,15 @@
 *.py      text eol=lf
 *.ps1     text eol=crlf
 *.md      text
+
+# LabVIEW (cRIO): binary, compare with LVCompare
+*.vi      binary
+*.vim     binary
+*.ctl     binary
+*.ctt     binary
+*.lvclass binary
+*.lvlib   binary
+*.llb     binary
+*.lvbitx  binary
+*.rtexe   binary
+*.lvproj  text eol=crlf

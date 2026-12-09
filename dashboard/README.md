@@ -10,3 +10,5 @@
 Deployment root on the server: `C:\PLCLogger\`, with `plc_live_plotter\` as a subfolder.
 
 `config.ini` holds only placeholder SMTP settings. Keep a real SMTP password out of Git.
+
+Not used and not in the repo: the logger tray app and the standalone single-tag reader. `plc_logger.py` still writes `status.json` for the tray app, and nothing reads it now.

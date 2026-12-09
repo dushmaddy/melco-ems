@@ -1,0 +1,5 @@
+# Copy to keepalive.local.ps1 next to the keep-alive scripts and fill in.
+# keepalive.local.ps1 is ignored by Git - never commit the real login.
+$User       = "admin"
+$Pass       = "CHANGE_ME"
+$EnablePass = ""

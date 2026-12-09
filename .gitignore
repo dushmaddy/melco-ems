@@ -34,3 +34,6 @@ credentials*
 # OS
 .DS_Store
 Thumbs.db
+
+# Switch login for the keep-alive scripts
+keepalive.local.ps1

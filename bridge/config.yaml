@@ -1,0 +1,156 @@
+# ESS bridge v2 configuration
+# ALL register numbers are 1-based, exactly as in the device manuals (the bridge subtracts 1).
+# ALL registers are holding registers (FC3 read, FC6/FC16 write).
+
+devices:
+  pcs:
+    label: PCS
+    host: 172.16.27.141
+    port: 502
+    unit_id: 1
+    poll_ms: 500
+    max_regs_per_read: 1      # PCS accepts only one register per read request
+    timeout_s: 2.0
+    retries: 1
+  ife:
+    label: IFE
+    host: 172.16.27.89
+    port: 502
+    unit_id: 255
+    poll_ms: 1000
+    fast_poll_ms: 250         # used while a sequence waits for the breaker
+    timeout_s: 1.0
+  em1:
+    label: EM1
+    host: 172.16.27.88
+    port: 502
+    unit_id: 1
+    poll_ms: 2000
+    timeout_s: 1.0
+    quiet: true               # connection problems logged at most every 10 min
+  em2:
+    label: EM2
+    host: 172.16.27.88
+    port: 502
+    unit_id: 2
+    poll_ms: 2000
+    timeout_s: 1.0
+    quiet: true
+
+plc:
+  host: 172.16.27.151
+  slot: 2
+  cycle_ms: 500
+  timeout_s: 2
+  init_program_tags: false    # controller-scope tags only (faster connect)
+  heartbeat_timeout_s: 3
+  tags:
+    start: JP_ESS_PCS_Start_Sequence
+    setpoint: "JP_ESS_PCS_Setpoints[0]"
+    fault_clear: [JP_ESS_PCS_Fault_Clear]   # one tag or a list; a 0->1 edge on ANY of them resets a PCS fault.
+                                          # Add the HMI reset tag here if the PLC uses a separate one for EMS mode.
+    plc_heartbeat: PLC_Heartbeat        # PLC must change this at least every heartbeat_timeout_s
+    bridge_heartbeat: Bridge_Heartbeat  # INT/DINT, changes every 100 ms while the bridge runs
+    bridge_status: Bridge_Status        # DINT, bits: 0 PCS link, 1 PLC OK, 2 IFE link, 3 write error, 4 devices enabled, 5 read-only
+    bus_energised: ESS_Bus_Voltage      # BOOL set by PLC logic: TRUE = 400 V bus energised. Remove to always poll.
+
+power:
+  connect_delay_s: 5                    # wait after ESS_Bus_Voltage goes TRUE before connecting
+  off_debounce_s: 3                     # ESS_Bus_Voltage must stay FALSE this long before disconnecting
+  keep_pcs_while_running: true          # keep polling the PCS while it is starting/running/stopping (avoids F67)
+  jp_ess_point: em1_line_voltage        # log only: "JP ESS Energised" / "JP ESS Off"
+  jp_ess_on_above: 200
+  jp_ess_off_at_or_below: 0
+
+sequence:
+  fault_reg: 68               # FB Status Word: bit 3 = fault active
+  fault_bit: 3
+  dc_reg: 68                  # FB Status Word: bit 10 = DC voltage above limit (start check, stop if lost)
+  dc_ready_bit: 10
+  mcb_reg: 43                 # Status Word: FC4.1 feedback bit 10, drive close command bit 9
+  mcb_fb_bit: 10
+  mcb_ctrl_bit: 9
+  grid_state_reg: 1882        # logged with every status change (0 = off)
+  last_warning_reg: 74        # last active warning number (ID 74), logged with status changes (0 = off)
+  last_fault_reg: 37          # last active fault number (ID 37), logged with status changes (0 = off)
+  trip_state_reg: 0           # off: PCS rejects HR 2206 (Modbus exception 2) since grid code licence = 0
+  line_state_reg: 0           # off: PCS rejects HR 2202
+  gc_state_reg: 0             # off: PCS rejects HR 2203
+  reconnect_max_s: 30         # FC4.1 opened by PCS while running: keep run + 2Q1, wait for auto reconnect
+  control_reg: 1160           # bit 0 run, bit 2 fault reset
+  run_bit: 0
+  fault_reset_bit: 2
+  fault_reset_pulse_s: 1
+  mode_cmd_reg: 1531          # 5 = uGrid, 0 = AFE
+  mode_cmd_ugrid: 5
+  mode_cmd_afe: 0
+  mode_fb_reg: 1615           # 0 = AFE, 1 = Island, 2 = uGrid
+  mode_fb_ugrid: 2
+  mode_fb_afe: 0
+  mode_timeout_s: 2
+  p_setpoint_reg: 1533
+  p_setpoint_readback: false  # true only if HR 1533 can be read (FC3): resend when the PCS value differs
+  p_setpoint_retry_s: 2
+  p_actual_reg: 1508
+  rampdown_timeout_s: 5
+  start_delay_s: 10
+  breaker_cmd_reg: 8000
+  breaker_close: [905, 10, 4353, 1, 13107, 13107]
+  breaker_open:  [904, 10, 4353, 1, 13107, 13107]
+  breaker_status_reg: 32001
+  breaker_closed_value: 1
+  breaker_open_value: 0
+  breaker_timeout_s: 2
+
+logging:
+  level: INFO
+  file: logs/bridge.log
+  max_mb: 10
+  backups: 5
+
+# Telemetry to the PLC. uint16 values are sent raw x scale (no sign conversion).
+# INT tags receive the raw 16-bit pattern (values > 32767 show negative, bits intact).
+points:
+  # ---- PCS status words -> JP_ESS_PCS_Status (INT[]) ----
+  # NOTE (22 Oct 2026): site mapping is Status[7] = HR 1701, Status[8] = HR 43 (swapped vs. the original table)
+  - {name: fault_word,        device: pcs, reg: 1172, plc_type: INT, plc_tag: "JP_ESS_PCS_Status[0]"}
+  - {name: operation_mode,    device: pcs, reg: 1615, plc_type: INT, plc_tag: "JP_ESS_PCS_Status[1]"}
+  - {name: d7_sync_error,     device: pcs, reg: 1659, plc_type: INT, plc_tag: "JP_ESS_PCS_Status[2]"}
+  - {name: grid_state,        device: pcs, reg: 1882, plc_type: INT, plc_tag: "JP_ESS_PCS_Status[3]"}
+  - {name: fb_status_word,    device: pcs, reg: 68,   plc_type: INT, plc_tag: "JP_ESS_PCS_Status[4]"}
+  - {name: fb_control_word,   device: pcs, reg: 1160, plc_type: INT, plc_tag: "JP_ESS_PCS_Status[5]"}
+  - {name: fb_ugrid_cw1,      device: pcs, reg: 1700, plc_type: INT, plc_tag: "JP_ESS_PCS_Status[6]"}
+  - {name: fb_ugrid_sw1,      device: pcs, reg: 1701, plc_type: INT, plc_tag: "JP_ESS_PCS_Status[7]"}  # Micro Grid Status Word (ID 1701)
+  - {name: status_word,       device: pcs, reg: 43,   plc_type: INT, plc_tag: "JP_ESS_PCS_Status[8]"}  # Application Status Word (ID 43)
+
+  # ---- PCS measurements -> JP_ESS_PCS_RealDataIn (REAL[]) ----
+  - {name: power_pct,         device: pcs, reg: 5,    dtype: int16, scale: 0.1,  plc_tag: "JP_ESS_PCS_RealDataIn[0]"}
+  - {name: dc_voltage,        device: pcs, reg: 44,   scale: 1,    plc_tag: "JP_ESS_PCS_RealDataIn[1]"}
+  - {name: supply_frequency,  device: pcs, reg: 1,    scale: 0.01, plc_tag: "JP_ESS_PCS_RealDataIn[2]"}
+  - {name: total_current,     device: pcs, reg: 1104, scale: 0.1,  plc_tag: "JP_ESS_PCS_RealDataIn[3]"}
+  - {name: supply_voltage,    device: pcs, reg: 1107, scale: 0.1,  plc_tag: "JP_ESS_PCS_RealDataIn[4]"}
+  - {name: dc_link_voltage,   device: pcs, reg: 1108, scale: 1,    plc_tag: "JP_ESS_PCS_RealDataIn[5]"}
+  - {name: unit_temperature,  device: pcs, reg: 1109, scale: 0.1,  plc_tag: "JP_ESS_PCS_RealDataIn[6]"}
+  - {name: current,           device: pcs, reg: 1113, scale: 0.1,  plc_tag: "JP_ESS_PCS_RealDataIn[7]"}
+  - {name: active_current,    device: pcs, reg: 1125, scale: 0.1,  plc_tag: "JP_ESS_PCS_RealDataIn[8]"}
+  - {name: reactive_current,  device: pcs, reg: 1157, scale: 0.1,  plc_tag: "JP_ESS_PCS_RealDataIn[9]"}
+  - {name: dc_voltage_ref,    device: pcs, reg: 1200, scale: 0.01, plc_tag: "JP_ESS_PCS_RealDataIn[10]"}
+  - {name: power_kw,          device: pcs, reg: 1508, dtype: int16, scale: 1,    plc_tag: "JP_ESS_PCS_RealDataIn[11]"}
+  - {name: ac_voltage_ref,    device: pcs, reg: 1556, scale: 1,    plc_tag: "JP_ESS_PCS_RealDataIn[12]"}
+  - {name: d7_line_voltage,   device: pcs, reg: 1650, scale: 1,    plc_tag: "JP_ESS_PCS_RealDataIn[13]"}
+  - {name: d7_line_frequency, device: pcs, reg: 1654, scale: 0.01, plc_tag: "JP_ESS_PCS_RealDataIn[14]"}
+
+  # ---- IFE breaker ----
+  - {name: cb_2q1_status,     device: ife, reg: 32001, plc_type: INT, plc_tag: CB_2Q1_Status}
+
+  # ---- Energy meters (float32, first register = high word) -> REAL[] ----
+  - {name: em1_line_voltage,  device: em1, reg: 3036, dtype: float32, plc_tag: "JP_EnergyMeter1[0]"}
+  - {name: em1_current,       device: em1, reg: 3010, dtype: float32, plc_tag: "JP_EnergyMeter1[1]"}
+  - {name: em1_frequency,     device: em1, reg: 3110, dtype: float32, plc_tag: "JP_EnergyMeter1[2]"}
+  - {name: em1_active_power,  device: em1, reg: 3060, dtype: float32, plc_tag: "JP_EnergyMeter1[3]"}
+  - {name: em1_power_factor,  device: em1, reg: 3192, dtype: float32, plc_tag: "JP_EnergyMeter1[4]"}
+  - {name: em2_line_voltage,  device: em2, reg: 3036, dtype: float32, plc_tag: "JP_EnergyMeter2[0]"}
+  - {name: em2_current,       device: em2, reg: 3010, dtype: float32, plc_tag: "JP_EnergyMeter2[1]"}
+  - {name: em2_frequency,     device: em2, reg: 3110, dtype: float32, plc_tag: "JP_EnergyMeter2[2]"}
+  - {name: em2_active_power,  device: em2, reg: 3060, dtype: float32, plc_tag: "JP_EnergyMeter2[3]"}
+  - {name: em2_power_factor,  device: em2, reg: 3192, dtype: float32, plc_tag: "JP_EnergyMeter2[4]"}

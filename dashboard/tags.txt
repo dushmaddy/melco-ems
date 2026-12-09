@@ -1,0 +1,111 @@
+# PLC tag list
+# ---------------------------------------------------------------
+# Format:  TagName,Scope
+#
+#   - Scope is OPTIONAL.
+#   - Leave it blank (or write "Controller") for a Controller-scoped tag.
+#   - Use "Program:ProgramName" for a tag scoped to a specific program
+#     inside the controller (as seen in Logix Designer's tag editor).
+#   - Lines starting with # are comments and are ignored.
+#   - Blank lines are ignored.
+#
+# This file is re-read automatically while the script is running,
+# so you can add, remove, or edit tags at any time and the changes
+# will be picked up on the next poll cycle without restarting.
+# ---------------------------------------------------------------
+
+# Controller-scoped tags (scope omitted = Controller)
+EMS_Enabled_HMI
+JP_ESS_PCS_Status[0]
+JP_ESS_PCS_Status[1]
+JP_ESS_PCS_Status[2]
+JP_ESS_PCS_Status[3]
+JP_ESS_PCS_Status[4]
+JP_ESS_PCS_Status[5]
+JP_ESS_PCS_Status[6]
+JP_ESS_PCS_Status[7]		
+JP_ESS_PCS_Status[8]	
+JP_ESS_PCS_Start_Sequence
+JP_ESS_PCS_ActivePowerSetPoint_HMI
+JP_ESS_PCS_RealDataIn[11] 
+
+JP_ESS_BMS1_SystemData[0]	
+JP_ESS_BMS1_SystemData[1]	
+JP_ESS_BMS1_SystemData[3]	
+JP_ESS_BMS1_SystemData[5]	
+JP_ESS_BMS1_SystemData[6]	
+JP_ESS_BMS1_SystemData[9]	
+JP_ESS_BMS1_SystemStatus[0]	
+
+JP_ESS_BMS2_SystemData[0]	
+JP_ESS_BMS2_SystemData[1]	
+JP_ESS_BMS2_SystemData[3]	
+JP_ESS_BMS2_SystemData[5]	
+JP_ESS_BMS2_SystemData[6]	
+JP_ESS_BMS2_SystemData[9]
+JP_ESS_BMS2_SystemStatus[0]
+
+JP_ESS_BMS3_SystemData[0]	
+JP_ESS_BMS3_SystemData[1]	
+JP_ESS_BMS3_SystemData[3]	
+JP_ESS_BMS3_SystemData[5]	
+JP_ESS_BMS3_SystemData[6]	
+JP_ESS_BMS3_SystemData[9]	
+JP_ESS_BMS3_SystemStatus[0]
+
+JP_ESS_BMS4_SystemData[0]	
+JP_ESS_BMS4_SystemData[1]	
+JP_ESS_BMS4_SystemData[3]	
+JP_ESS_BMS4_SystemData[5]	
+JP_ESS_BMS4_SystemData[6]	
+JP_ESS_BMS4_SystemData[9]	
+JP_ESS_BMS4_SystemStatus[0]
+
+JP_EnergyMeter2[3]
+
+PV1_Total_Setpoint
+PV2_Total_Setpoint
+
+# Program-scoped tags
+
+CBA_1_P_Data.System_PhPh_Voltage, Program:MainProgram
+CBA_1_P_Data.System_Current, Program:MainProgram
+CBA_1_P_Data.Frequency, Program:MainProgram
+CBA_1_P_Data.Total_active_power, Program:MainProgram
+CBA_1_P_Data.Total_reactive_power, Program:MainProgram
+
+CBA_2_P_Data.System_PhPh_Voltage, Program:MainProgram
+CBA_2_P_Data.System_Current, Program:MainProgram
+CBA_2_P_Data.Frequency, Program:MainProgram
+CBA_2_P_Data.Total_active_power, Program:MainProgram
+CBA_2_P_Data.Total_reactive_power, Program:MainProgram
+
+CBA_4_P_Data.System_PhPh_Voltage, Program:MainProgram
+CBA_4_P_Data.System_Current, Program:MainProgram
+CBA_4_P_Data.Frequency, Program:MainProgram
+CBA_4_P_Data.Total_active_power, Program:MainProgram
+CBA_4_P_Data.Total_reactive_power, Program:MainProgram
+
+CBA_5_P_Data.System_PhPh_Voltage, Program:MainProgram
+CBA_5_P_Data.System_Current, Program:MainProgram
+CBA_5_P_Data.Frequency, Program:MainProgram
+CBA_5_P_Data.Total_active_power, Program:MainProgram
+CBA_5_P_Data.Total_reactive_power, Program:MainProgram
+
+CBB_1_P_Data.Total_active_power, Program:MainProgram
+
+GenSet1_Data.power, Program:MainProgram
+CBB_2_P_Data.Frequency, Program:MainProgram
+CBB_2_P_Data.Total_active_power, Program:MainProgram
+CBB_5_P_Data.Frequency, Program:MainProgram
+CBB_5_P_Data.Total_active_power, Program:MainProgram
+GenSet1_Data.power, Program:MainProgram
+GenSet2_Data.power, Program:MainProgram
+
+ALT_Active
+ALT_PV2_Sum
+ALT_DG2_Power
+EMS_DG2_Used
+EMS_PV2_Used
+
+# Array element / UDT member example (still just a tag name/path)
